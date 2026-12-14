@@ -1,7 +1,7 @@
 /* SURA HASH AI — JavaScript */
 
-const LOGIN_USER = "hash robot";
-const LOGIN_PASS = "1535";
+const LOGIN_USER = "YOUR_USERNAME";
+const LOGIN_PASS = "YOUR_PASSWORD";
 
 const translations = {
   en: {
@@ -275,7 +275,9 @@ function renderDashboard() {
         <button class="action" onclick="navigate('study')">${T("openStudy")}</button>
       </div>
     </div>`;
-  function renderAssistant() {
+}
+
+function renderAssistant() {
   document.getElementById("content").innerHTML = `
     <div class="card">
       <h3>✦ SURA HASH AI</h3>
@@ -350,7 +352,6 @@ async function sendChat() {
     box.scrollTop = box.scrollHeight;
   }
 }
-
 function renderProjects() {
   document.getElementById("content").innerHTML = `
     <div class="card">
@@ -478,32 +479,41 @@ function removeNote(index) {
   store("nxNotes", notes);
   renderNoteList();
 }
-  function renderStudy() {
+
+function renderStudy() {
   document.getElementById("content").innerHTML = `
     <div class="grid">
       <div class="card">
         <h3>▣ ${T("study")}</h3>
         <input id="subInput" placeholder="${T("subject")}">
-        <button class="action" onclick="addSubject()">${T("addSubject")}</button>
+        <button class="action" onclick="addSubject()">
+          ${T("addSubject")}
+        </button>
         <div id="subjectsList"></div>
       </div>
 
       <div class="card">
         <h3>☑ ${T("assignments")}</h3>
         <input id="assInput" placeholder="${T("title")}">
-        <button class="action" onclick="addAssignment()">${T("addAssignment")}</button>
+        <button class="action" onclick="addAssignment()">
+          ${T("addAssignment")}
+        </button>
         <div id="assList"></div>
       </div>
 
       <div class="card">
         <h3>💬 ${T("chat")}</h3>
-        <button class="action" onclick="navigate('assistant')">${T("chat")}</button>
+        <button class="action" onclick="navigate('assistant')">
+          ${T("chat")}
+        </button>
       </div>
 
       <div class="card">
         <h3>🏫 ${T("rooms")}</h3>
         <input id="roomInput" placeholder="${T("rooms")}">
-        <button class="action" onclick="addRoom()">${T("rooms")}</button>
+        <button class="action" onclick="addRoom()">
+          ${T("rooms")}
+        </button>
         <div id="roomList"></div>
       </div>
     </div>`;
@@ -533,7 +543,8 @@ function renderSubjectList() {
         <div class="list-item">
           <span>${esc(item)}</span>
           <button class="danger" onclick="removeSubject(${index})">×</button>
-        </div>`).join("")
+        </div>
+      `).join("")
     : `<p class="muted">${T("empty")}</p>`;
 }
 
@@ -567,7 +578,8 @@ function renderAssList() {
             ${esc(item.title)}
           </label>
           <button class="danger" onclick="removeAssignment(${index})">×</button>
-        </div>`).join("")
+        </div>
+      `).join("")
     : `<p class="muted">${T("empty")}</p>`;
 }
 
@@ -603,7 +615,8 @@ function renderRoomList() {
         <div class="list-item">
           <span>${esc(item)}</span>
           <button class="danger" onclick="removeRoom(${index})">×</button>
-        </div>`).join("")
+        </div>
+      `).join("")
     : `<p class="muted">${T("empty")}</p>`;
 }
 
@@ -622,7 +635,9 @@ function renderProfile() {
           placeholder="${T("profileName")}">
         <label>${T("uploadPhoto")}</label>
         <input id="photoInput" type="file" accept="image/*">
-        <button class="action" onclick="saveProfile()">${T("save")}</button>
+        <button class="action" onclick="saveProfile()">
+          ${T("save")}
+        </button>
       </div>
       ${profilePhoto
         ? `<img src="${profilePhoto}" class="profile-preview" alt="Profile">`
@@ -640,12 +655,14 @@ function saveProfile() {
 
   if (file) {
     const reader = new FileReader();
+
     reader.onload = () => {
       profilePhoto = reader.result;
       localStorage.setItem("nxPhoto", profilePhoto);
       updateProfileChip();
       renderProfile();
     };
+
     reader.readAsDataURL(file);
   } else {
     updateProfileChip();
@@ -688,7 +705,9 @@ function renderSettings() {
 
       <div class="card">
         <h3>🗑 ${T("clearData")}</h3>
-        <button class="action danger" onclick="clearData()">${T("clearData")}</button>
+        <button class="action danger" onclick="clearData()">
+          ${T("clearData")}
+        </button>
       </div>
     </div>`;
 
@@ -731,7 +750,6 @@ function updateClock() {
   if (clock) clock.textContent = now.toLocaleTimeString();
   if (date) date.textContent = now.toLocaleDateString();
 }
-
 /* CALCULATOR */
 
 function renderCalculator() {
@@ -767,7 +785,10 @@ function calcKey(key) {
       }
 
       const result = Function('"use strict";return (' + expression + ')')();
-      if (!Number.isFinite(result)) throw new Error("Invalid");
+
+      if (!Number.isFinite(result)) {
+        throw new Error("Invalid");
+      }
 
       display.value = String(result);
     } catch {
@@ -840,8 +861,10 @@ function renderTranslator() {
       <button class="btn primary" onclick="translatePhrase()">
         ${T("translate")}
       </button>
+
       <textarea id="translateOutput" readonly
         placeholder="Translation appears here"></textarea>
+
       <small class="muted">Small offline phrase dictionary.</small>
     </div>`;
 }
@@ -849,6 +872,7 @@ function renderTranslator() {
 function translatePhrase() {
   const text = document.getElementById("translateInput")
     .value.trim().toLowerCase();
+
   const from = document.getElementById("fromLang").value;
   const to = document.getElementById("toLang").value;
 
@@ -875,10 +899,15 @@ let timerRemaining = 0;
 function renderTimer() {
   document.getElementById("utilityContent").innerHTML = `
     <div class="timer-display" id="timerDisplay">00:00</div>
+
     <div class="timer-row">
-      <input id="timerMinutes" type="number" min="0" placeholder="${T("minutes")}">
-      <input id="timerSeconds" type="number" min="0" max="59" placeholder="${T("seconds")}">
+      <input id="timerMinutes" type="number" min="0"
+        placeholder="${T("minutes")}">
+
+      <input id="timerSeconds" type="number" min="0" max="59"
+        placeholder="${T("seconds")}">
     </div>
+
     <div class="timer-row" style="margin-top:10px">
       <button class="btn primary" onclick="startTimer()">${T("start")}</button>
       <button class="btn soft" onclick="pauseTimer()">${T("stop")}</button>
@@ -890,12 +919,32 @@ function startTimer() {
   if (timerInterval) return;
 
   if (!timerRemaining) {
-    timerRemaining =
-      Number(document.getElementById("timerMinutes").value || 0) * 60 +
-      Number(document.getElementById("timerSeconds").value || 0);
+    const minutes = Number(
+      document.getElementById("timerMinutes")?.value || 0
+    );
+
+    const seconds = Number(
+      document.getElementById("timerSeconds")?.value || 0
+    );
+
+    if (
+      !Number.isFinite(minutes) ||
+      !Number.isFinite(seconds) ||
+      minutes < 0 ||
+      seconds < 0 ||
+      seconds > 59
+    ) {
+      alert("Enter a valid timer duration.");
+      return;
+    }
+
+    timerRemaining = minutes * 60 + seconds;
   }
 
-  if (timerRemaining <= 0) return;
+  if (timerRemaining <= 0) {
+    alert("Please enter a timer duration.");
+    return;
+  }
 
   timerInterval = setInterval(() => {
     timerRemaining--;
@@ -927,8 +976,13 @@ function displayTimer() {
   const el = document.getElementById("timerDisplay");
   if (!el) return;
 
-  const minutes = String(Math.floor(timerRemaining / 60)).padStart(2, "0");
-  const seconds = String(timerRemaining % 60).padStart(2, "0");
+  const minutes = String(
+    Math.floor(timerRemaining / 60)
+  ).padStart(2, "0");
+
+  const seconds = String(
+    timerRemaining % 60
+  ).padStart(2, "0");
 
   el.textContent = `${minutes}:${seconds}`;
 }
@@ -942,8 +996,11 @@ function toggleVoice(force) {
   const panel = document.getElementById("voicePanel");
   if (!panel) return;
 
-  if (force === false) panel.classList.remove("show");
-  else panel.classList.toggle("show");
+  if (force === false) {
+    panel.classList.remove("show");
+  } else {
+    panel.classList.toggle("show");
+  }
 }
 
 function voiceStatus(message) {
@@ -996,11 +1053,18 @@ function startListening() {
     voiceStatus("Ready");
   };
 
-  recognition.start();
+  try {
+    recognition.start();
+  } catch (error) {
+    voiceStatus("Could not start voice recognition.");
+  }
 }
 
 function stopListening() {
-  if (recognition && listening) recognition.stop();
+  if (recognition && listening) {
+    recognition.stop();
+  }
+
   voiceStatus("Stopped");
 }
 
@@ -1072,30 +1136,18 @@ function runVoiceCommand(raw) {
     return;
   }
 
-  if (text.includes("close tools") || text.includes("close utilities")) {
+  if (
+    text.includes("close tools") ||
+    text.includes("close utilities")
+  ) {
     closeUtilities();
     speak("Closing tools");
     return;
   }
-  function updateClock() {
-  const now = new Date();
 
-  const clock = document.getElementById("clock");
-  const date = document.getElementById("date");
+  voiceLog(
+    "Command not recognized. Try: open notes or open calculator."
+  );
 
-  if (clock) {
-    clock.textContent = now.toLocaleTimeString();
-  }
-
-  if (date) {
-    date.textContent = now.toLocaleDateString();
-  }
-}
-
-updateClock();
-setInterval(updateClock, 1000);
-
-  voiceLog("Command not recognized. Try: open notes or open calculator.");
   speak("Command not recognized. Please try again.");
-}
 }
