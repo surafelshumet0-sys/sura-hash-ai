@@ -1077,6 +1077,23 @@ function runVoiceCommand(raw) {
     speak("Closing tools");
     return;
   }
+  function updateClock() {
+  const now = new Date();
+
+  const clock = document.getElementById("clock");
+  const date = document.getElementById("date");
+
+  if (clock) {
+    clock.textContent = now.toLocaleTimeString();
+  }
+
+  if (date) {
+    date.textContent = now.toLocaleDateString();
+  }
+}
+
+updateClock();
+setInterval(updateClock, 1000);
 
   voiceLog("Command not recognized. Try: open notes or open calculator.");
   speak("Command not recognized. Please try again.");
