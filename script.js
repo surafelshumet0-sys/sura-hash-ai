@@ -275,33 +275,32 @@ function renderDashboard() {
         <button class="action" onclick="navigate('study')">${T("openStudy")}</button>
       </div>
     </div>`;
-}
-
-function renderAssistant() {
+  function renderAssistant() {
   document.getElementById("content").innerHTML = `
     <div class="card">
-      <h3>✦ ${T("assistant")}</h3>
-      <p>${T("aiDemo")}</p>
+      <h3>✦ SURA HASH AI</h3>
       <div class="chat-box" id="chatBox">
-        <div class="message ai">${T("aiDemo")}</div>
+        <div class="message ai">
+          Hello! I'm SURA HASH AI. How can I help you today?
+        </div>
       </div>
       <div class="chat-row">
         <input id="chatInput" placeholder="${T("message")}"
           onkeydown="if(event.key==='Enter')sendChat()">
-        <button class="btn primary" onclick="sendChat()">${T("send")}</button>
+        <button class="btn primary" onclick="sendChat()">
+          ${T("send")}
+        </button>
       </div>
     </div>`;
 }
-
-/* LIVE AI CONNECTION — RENDER + GROQ */
 
 async function sendChat() {
   const input = document.getElementById("chatInput");
   const box = document.getElementById("chatBox");
   if (!input || !box) return;
 
-  const value = input.value.trim();
-  if (!value) return;
+  const message = input.value.trim();
+  if (!message) return;
 
   const button = document.querySelector(".chat-row button");
   input.disabled = true;
@@ -309,23 +308,28 @@ async function sendChat() {
 
   const userMessage = document.createElement("div");
   userMessage.className = "message user";
-  userMessage.textContent = value;
+  userMessage.textContent = message;
   box.appendChild(userMessage);
 
-  const loading = document.createElement("div");
-  loading.className = "message ai";
-  loading.textContent = "SURA HASH AI is thinking...";
-  box.appendChild(loading);
+  const replyElement = document.createElement("div");
+  replyElement.className = "message ai";
+  replyElement.textContent = "SURA HASH AI is thinking...";
+  box.appendChild(replyElement);
 
   input.value = "";
   box.scrollTop = box.scrollHeight;
 
   try {
-    const response = await fetch("https://sura-hash-ai.onrender.com/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: value })
-    });
+    const response = await fetch(
+      "https://sura-hash-ai.onrender.com/chat",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message })
+      }
+    );
 
     const data = await response.json();
 
@@ -333,11 +337,12 @@ async function sendChat() {
       throw new Error(data.detail || "AI service error");
     }
 
-    loading.textContent = data.reply || "I received an empty response.";
+    replyElement.textContent =
+      data.reply || "I received an empty response.";
 
   } catch (error) {
-    loading.textContent =
-      "Connection error: " + (error.message || "Please try again.");
+    replyElement.textContent =
+      "Connection error: " + error.message;
   } finally {
     input.disabled = false;
     if (button) button.disabled = false;
@@ -353,36 +358,145 @@ function renderProjects() {
       <div class="form-stack">
         <input id="pTitle" placeholder="${T("title")}">
         <textarea id="pDesc" placeholder="${T("description")}"></textarea>
-        <button class="action" onclick="addProject()">${T("newProject")}</button>
+        <button class="action" onclick="addProject()">
+          ${T("newProject")}
+        </button>
       </div>
     </div>
     <div class="grid" id="projectGrid" style="margin-top:16px"></div>`;
+
+  renderProjectList();
 }
 
-function renderStudy() {
+function addProject() {
+  const title = document.getElementById("pTitle").value.trim();
+  const description = document.getElementById("pDesc").value.trim();
+
+  if (!title) {
+    alert(T("enterTitle"));
+    return;
+  }
+
+  projects.push({
+    id: Date.now(),
+    title,
+    description,
+    date: new Date().toLocaleDateString()
+  });
+
+  store("nxProjects", projects);
+  renderProjectList();
+
+  document.getElementById("pTitle").value = "";
+  document.getElementById("pDesc").value = "";
+}
+
+function renderProjectList() {
+  const el = document.getElementById("projectGrid");
+  if (!el) return;
+
+  el.innerHTML = projects.length
+    ? projects.map((item, index) => `
+        <div class="card">
+          <h3>${esc(item.title)}</h3>
+          <p>${esc(item.description)}</p>
+          <small>${esc(item.date)}</small>
+          <button class="danger" onclick="removeProject(${index})">
+            ${T("delete")}
+          </button>
+        </div>
+      `).join("")
+    : `<p class="muted">${T("empty")}</p>`;
+}
+
+function removeProject(index) {
+  projects.splice(index, 1);
+  store("nxProjects", projects);
+  renderProjectList();
+}
+
+function renderNotes() {
+  document.getElementById("content").innerHTML = `
+    <div class="card">
+      <h3>✎ ${T("notes")}</h3>
+      <div class="form-stack">
+        <input id="nTitle" placeholder="${T("title")}">
+        <textarea id="nBody" placeholder="${T("description")}"></textarea>
+        <button class="action" onclick="addNote()">
+          ${T("newNote")}
+        </button>
+      </div>
+    </div>
+    <div class="grid" id="noteGrid" style="margin-top:16px"></div>`;
+
+  renderNoteList();
+}
+
+function addNote() {
+  const title = document.getElementById("nTitle").value.trim();
+  const body = document.getElementById("nBody").value.trim();
+
+  if (!title) {
+    alert(T("enterTitle"));
+    return;
+  }
+
+  notes.push({
+    id: Date.now(),
+    title,
+    body,
+    date: new Date().toLocaleDateString()
+  });
+
+  store("nxNotes", notes);
+  renderNoteList();
+
+  document.getElementById("nTitle").value = "";
+  document.getElementById("nBody").value = "";
+}
+
+function renderNoteList() {
+  const el = document.getElementById("noteGrid");
+  if (!el) return;
+
+  el.innerHTML = notes.length
+    ? notes.map((item, index) => `
+        <div class="card">
+          <h3>${esc(item.title)}</h3>
+          <p>${esc(item.body)}</p>
+          <small>${esc(item.date)}</small>
+          <button class="danger" onclick="removeNote(${index})">
+            ${T("delete")}
+          </button>
+        </div>
+      `).join("")
+    : `<p class="muted">${T("empty")}</p>`;
+}
+
+function removeNote(index) {
+  notes.splice(index, 1);
+  store("nxNotes", notes);
+  renderNoteList();
+}
+  function renderStudy() {
   document.getElementById("content").innerHTML = `
     <div class="grid">
       <div class="card">
         <h3>▣ ${T("study")}</h3>
-        <div class="form-stack">
-          <input id="subInput" placeholder="${T("subject")}">
-          <button class="action" onclick="addSubject()">${T("addSubject")}</button>
-        </div>
+        <input id="subInput" placeholder="${T("subject")}">
+        <button class="action" onclick="addSubject()">${T("addSubject")}</button>
         <div id="subjectsList"></div>
       </div>
 
       <div class="card">
         <h3>☑ ${T("assignments")}</h3>
-        <div class="form-stack">
-          <input id="assInput" placeholder="${T("title")}">
-          <button class="action" onclick="addAssignment()">${T("addAssignment")}</button>
-        </div>
+        <input id="assInput" placeholder="${T("title")}">
+        <button class="action" onclick="addAssignment()">${T("addAssignment")}</button>
         <div id="assList"></div>
       </div>
 
       <div class="card">
         <h3>💬 ${T("chat")}</h3>
-        <p>${T("aiDemo")}</p>
         <button class="action" onclick="navigate('assistant')">${T("chat")}</button>
       </div>
 
@@ -400,10 +514,13 @@ function renderStudy() {
 }
 
 function addSubject() {
-  const value = document.getElementById("subInput").value.trim();
+  const input = document.getElementById("subInput");
+  const value = input.value.trim();
   if (!value) return;
+
   subjects.push(value);
   store("nxSubjects", subjects);
+  input.value = "";
   renderSubjectList();
 }
 
@@ -431,11 +548,7 @@ function addAssignment() {
   const value = input.value.trim();
   if (!value) return;
 
-  assignments.push({
-    title: value,
-    done: false
-  });
-
+  assignments.push({ title: value, done: false });
   store("nxAssignments", assignments);
   input.value = "";
   renderAssList();
@@ -451,7 +564,7 @@ function renderAssList() {
           <label>
             <input type="checkbox" ${item.done ? "checked" : ""}
               onchange="toggleAssignment(${index})">
-            <span>${esc(item.title)}</span>
+            ${esc(item.title)}
           </label>
           <button class="danger" onclick="removeAssignment(${index})">×</button>
         </div>`).join("")
@@ -500,105 +613,6 @@ function removeRoom(index) {
   renderRoomList();
 }
 
-function addProject() {
-  const title = document.getElementById("pTitle").value.trim();
-  const description = document.getElementById("pDesc").value.trim();
-
-  if (!title) {
-    alert(T("enterTitle"));
-    return;
-  }
-
-  projects.push({
-    id: Date.now(),
-    title,
-    description,
-    date: new Date().toLocaleDateString()
-  });
-
-  store("nxProjects", projects);
-  renderProjectList();
-}
-
-function renderProjectList() {
-  const el = document.getElementById("projectGrid");
-  if (!el) return;
-
-  el.innerHTML = projects.length
-    ? projects.map((item, index) => `
-        <div class="card">
-          <h3>${esc(item.title)}</h3>
-          <p>${esc(item.description)}</p>
-          <small>${esc(item.date)}</small>
-          <button class="danger" onclick="removeProject(${index})">${T("delete")}</button>
-        </div>`).join("")
-    : `<p class="muted">${T("empty")}</p>`;
-}
-
-function removeProject(index) {
-  projects.splice(index, 1);
-  store("nxProjects", projects);
-  renderProjectList();
-}
-
-function renderNotes() {
-  document.getElementById("content").innerHTML = `
-    <div class="card">
-      <h3>✎ ${T("notes")}</h3>
-      <div class="form-stack">
-        <input id="nTitle" placeholder="${T("title")}">
-        <textarea id="nBody" placeholder="${T("description")}"></textarea>
-        <button class="action" onclick="addNote()">${T("newNote")}</button>
-      </div>
-    </div>
-    <div class="grid" id="noteGrid" style="margin-top:16px"></div>`;
-  renderNoteList();
-}
-
-function addNote() {
-  const title = document.getElementById("nTitle").value.trim();
-  const body = document.getElementById("nBody").value.trim();
-
-  if (!title) {
-    alert(T("enterTitle"));
-    return;
-  }
-
-  notes.push({
-    id: Date.now(),
-    title,
-    body,
-    date: new Date().toLocaleDateString()
-  });
-
-  store("nxNotes", notes);
-  renderNoteList();
-
-  document.getElementById("nTitle").value = "";
-  document.getElementById("nBody").value = "";
-}
-
-function renderNoteList() {
-  const el = document.getElementById("noteGrid");
-  if (!el) return;
-
-  el.innerHTML = notes.length
-    ? notes.map((item, index) => `
-        <div class="card">
-          <h3>${esc(item.title)}</h3>
-          <p>${esc(item.body)}</p>
-          <small>${esc(item.date)}</small>
-          <button class="danger" onclick="removeNote(${index})">${T("delete")}</button>
-        </div>`).join("")
-    : `<p class="muted">${T("empty")}</p>`;
-}
-
-function removeNote(index) {
-  notes.splice(index, 1);
-  store("nxNotes", notes);
-  renderNoteList();
-}
-
 function renderProfile() {
   document.getElementById("content").innerHTML = `
     <div class="card">
@@ -610,13 +624,16 @@ function renderProfile() {
         <input id="photoInput" type="file" accept="image/*">
         <button class="action" onclick="saveProfile()">${T("save")}</button>
       </div>
-      ${profilePhoto ? `<img src="${profilePhoto}" class="profile-preview" alt="Profile">` : ""}
+      ${profilePhoto
+        ? `<img src="${profilePhoto}" class="profile-preview" alt="Profile">`
+        : ""}
     </div>`;
 }
 
 function saveProfile() {
-  const input = document.getElementById("profileInput");
-  profileName = input.value.trim() || "Surafel";
+  profileName =
+    document.getElementById("profileInput").value.trim() || "Surafel";
+
   localStorage.setItem("nxName", profileName);
 
   const file = document.getElementById("photoInput").files[0];
@@ -661,13 +678,12 @@ function renderSettings() {
 
       <div class="card">
         <h3>🔒 ${T("privacy")}</h3>
-        <select onchange="localStorage.setItem('nxPrivacy',this.value)">
+        <select id="privacySelect"
+          onchange="localStorage.setItem('nxPrivacy',this.value)">
           <option value="private">Private</option>
           <option value="public">Public</option>
         </select>
-        <p class="muted">
-          This setting is only stored on this device in this demo.
-        </p>
+        <p class="muted">This setting is stored on this device.</p>
       </div>
 
       <div class="card">
@@ -676,19 +692,17 @@ function renderSettings() {
       </div>
     </div>`;
 
-  document.querySelector("#content select[onchange*='nxPrivacy']").value =
+  document.getElementById("settingsLanguage").value = lang;
+  document.getElementById("privacySelect").value =
     localStorage.getItem("nxPrivacy") || "private";
 }
 
 function changeLanguage(value) {
   if (!translations[value]) value = "en";
+
   lang = value;
   localStorage.setItem("nxLang", lang);
-  translateUI();
-
-  if (document.getElementById("content")) {
-    navigate(page);
-  }
+  navigate(page);
 }
 
 function clearData() {
@@ -696,9 +710,15 @@ function clearData() {
 
   projects = [];
   notes = [];
+  subjects = [];
+  assignments = [];
+  rooms = [];
 
   store("nxProjects", projects);
   store("nxNotes", notes);
+  store("nxSubjects", subjects);
+  store("nxAssignments", assignments);
+  store("nxRooms", rooms);
 
   navigate("dashboard");
 }
@@ -747,8 +767,8 @@ function calcKey(key) {
       }
 
       const result = Function('"use strict";return (' + expression + ')')();
-
       if (!Number.isFinite(result)) throw new Error("Invalid");
+
       display.value = String(result);
     } catch {
       display.value = "Error";
@@ -758,7 +778,7 @@ function calcKey(key) {
   }
 }
 
-/* TRANSLATOR */
+/* OFFLINE PHRASE TRANSLATOR */
 
 const phraseDict = {
   "hello": {
@@ -817,14 +837,18 @@ function renderTranslator() {
         ).join("")}
       </select>
 
-      <button class="btn primary" onclick="translatePhrase()">${T("translate")}</button>
-      <textarea id="translateOutput" readonly placeholder="Translation appears here"></textarea>
+      <button class="btn primary" onclick="translatePhrase()">
+        ${T("translate")}
+      </button>
+      <textarea id="translateOutput" readonly
+        placeholder="Translation appears here"></textarea>
       <small class="muted">Small offline phrase dictionary.</small>
     </div>`;
 }
 
 function translatePhrase() {
-  const text = document.getElementById("translateInput").value.trim().toLowerCase();
+  const text = document.getElementById("translateInput")
+    .value.trim().toLowerCase();
   const from = document.getElementById("fromLang").value;
   const to = document.getElementById("toLang").value;
 
@@ -943,6 +967,7 @@ function startListening() {
   }
 
   recognition = new SpeechRecognition();
+
   recognition.lang = lang === "am" ? "am-ET" :
     lang === "om" ? "om-ET" :
     lang === "so" ? "so-SO" :
@@ -985,6 +1010,7 @@ function speak(message) {
   window.speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(message);
+
   utterance.lang = lang === "am" ? "am-ET" :
     lang === "om" ? "om-ET" :
     lang === "so" ? "so-SO" :
@@ -1054,4 +1080,5 @@ function runVoiceCommand(raw) {
 
   voiceLog("Command not recognized. Try: open notes or open calculator.");
   speak("Command not recognized. Please try again.");
+}
 }
