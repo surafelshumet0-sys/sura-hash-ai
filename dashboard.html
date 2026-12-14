@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SURA HASH AI — Workspace</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-body">
+<div class="ambient"></div>
+
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <span class="brand-text">SURA HASH <span class="brand-ai">AI</span></span>
+    </div>
+
+    <button class="hamburger" onclick="toggleUtilities()" title="Utilities">
+      ☰ <span class="sidebar-label" data-i18n="utilities">Utilities</span>
+    </button>
+
+    <nav class="nav">
+
+      <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">
+        <span>⌂</span><span class="sidebar-label" data-i18n="dashboard">Dashboard</span>
+      </button>
+
+      <button class="nav-btn" data-page="assistant" onclick="navigate('assistant')">
+        <span>✦</span><span class="sidebar-label" data-i18n="assistant">AI Assistant</span>
+      </button>
+
+      <button class="nav-btn" data-page="study" onclick="navigate('study')">
+        <span>▣</span><span class="sidebar-label" data-i18n="study">Study Center</span>
+      </button>
+
+      <button class="nav-btn" data-page="projects" onclick="navigate('projects')">
+        <span>🚀</span><span class="sidebar-label" data-i18n="projects">Projects</span>
+      </button>
+
+      <button class="nav-btn" data-page="notes" onclick="navigate('notes')">
+        <span>✎</span><span class="sidebar-label" data-i18n="notes">Notes</span>
+      </button>
+
+      <button class="nav-btn" data-page="profile" onclick="navigate('profile')">
+        <span>◉</span><span class="sidebar-label" data-i18n="profile">Profile</span>
+      </button>
+
+      <button class="nav-btn" data-page="settings" onclick="navigate('settings')">
+        <span>⚙</span><span class="sidebar-label" data-i18n="settings">Settings</span>
+      </button>
+
+    </nav>
+
+    <button class="nav-btn logout" onclick="logout()">
+      <span>↪</span>
+      <span class="sidebar-label" data-i18n="logout">Logout</span>
+    </button>
+
+  </aside>
+
+  <!-- SECOND BAR -->
+  <aside class="second-bar">
+
+    <button class="icon-btn voice-launch" onclick="toggleVoice()" title="Voice assistant">🎙</button>
+    <button class="icon-btn" onclick="navigate('dashboard')" title="Dashboard">⌂</button>
+    <button class="icon-btn" onclick="navigate('assistant')" title="AI assistant">✦</button>
+    <button class="icon-btn" onclick="navigate('study')" title="Study center">▣</button>
+    <button class="icon-btn" onclick="navigate('projects')" title="Projects">🚀</button>
+    <button class="icon-btn" onclick="navigate('notes')" title="Notes">✎</button>
+    <button class="icon-btn" onclick="navigate('settings')" title="Settings">⚙</button>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <header class="topbar">
+
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p class="muted" data-i18n="tagline">
+          Your ideas, tools, and learning in one place.
+        </p>
+      </div>
+
+      <div class="top-actions">
+
+        <div class="time-widget">
+          <strong id="clock">--:--</strong>
+          <small id="date">---</small>
+        </div>
+
+        <button class="profile-chip" onclick="navigate('profile')">
+          <img id="avatarTop" alt="">
+          <span id="profileTopName">Surafel</span>
+        </button>
+
+      </div>
+
+    </header>
+
+    <section id="content"></section>
+
+  </main>
+
+</div>
+
+<!-- UTILITY DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeUtilities()"></div>
+
+<aside class="utility-drawer" id="utilityDrawer">
+
+  <div class="drawer-head">
+    <h2>🧰 <span data-i18n="utilities">Utilities</span></h2>
+    <button class="close-btn" onclick="closeUtilities()">×</button>
+  </div>
+
+  <div class="utility-tabs">
+
+    <button class="utility-tab active" onclick="utilityTab('calculator')">
+      🧮 <span data-i18n="calculator">Calculator</span>
+    </button>
+
+    <button class="utility-tab" onclick="utilityTab('translator')">
+      🌐 <span data-i18n="translator">Translator</span>
+    </button>
+
+    <button class="utility-tab" onclick="utilityTab('timer')">
+      ⏱ <span data-i18n="timer">Timer</span>
+    </button>
+
+  </div>
+
+  <div id="utilityContent"></div>
+
+</aside>
+
+<!-- VOICE ASSISTANT -->
+<div class="voice-panel" id="voicePanel">
+
+  <div class="voice-head">
+
+    <div>
+      <span class="voice-dot"></span>
+      <strong>SURA HASH Voice</strong>
+      <small id="voiceStatus">Ready</small>
+    </div>
+
+    <button class="close-btn" onclick="toggleVoice(false)">×</button>
+
+  </div>
+
+  <p class="muted voice-hint">
+    Try: “Open notes”, “go to projects”, “open calculator”,
+    “start timer”, or “what time is it?”
+  </p>
+
+  <div class="voice-controls">
+
+    <button class="btn primary" id="listenBtn" onclick="startListening()">
+      🎙 Start listening
+    </button>
+
+    <button class="btn soft" onclick="stopListening()">Stop</button>
+
+  </div>
+
+  <div class="voice-log" id="voiceLog">
+    Voice commands will appear here.
+  </div>
+
+  <div class="voice-typed">
+
+    <input id="voiceCommandInput" placeholder="Type a command…">
+
+    <button class="btn primary"
+      onclick="runVoiceCommand(document.getElementById('voiceCommandInput').value)">
+      Go
+    </button>
+
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

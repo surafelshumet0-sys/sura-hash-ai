@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SURA HASH AI — Login</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+<div class="ambient"></div>
+
+<div class="login-card glass">
+  <div class="login-language">
+    <label for="langSelect">Language / ቋንቋ</label>
+    <select id="langSelect" onchange="changeLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="am">አማርኛ</option>
+      <option value="om">Afaan Oromo</option>
+      <option value="ti">ትግርኛ</option>
+      <option value="so">Somali</option>
+      <option value="ar">العربية</option>
+    </select>
+  </div>
+
+  <div class="brand">
+    <span class="brand-mark">✦</span>
+    SURA HASH <span class="brand-ai">AI</span>
+  </div>
+
+  <p class="muted center" data-i18n="welcome">
+    Welcome to your workspace
+  </p>
+
+  <form id="loginForm">
+    <label data-i18n="username">Username</label>
+    <input id="username" autocomplete="username"
+           placeholder="Enter username" required>
+
+    <label data-i18n="password">Password</label>
+    <input id="password" type="password"
+           autocomplete="current-password"
+           placeholder="Enter password" required>
+
+    <button class="btn primary full" type="submit">
+      <span data-i18n="login">Login</span> ↗
+    </button>
+  </form>
+
+  <p id="loginError" class="error"></p>
+
+  <div class="login-foot">
+    SURA HASH AI <span>•</span> Created by Surafel
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
