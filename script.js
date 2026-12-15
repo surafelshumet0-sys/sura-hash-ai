@@ -1,7 +1,7 @@
 /* SURA HASH AI — JavaScript */
 
-const LOGIN_USER = "YOUR_USERNAME";
-const LOGIN_PASS = "YOUR_PASSWORD";
+const LOGIN_USER = "hash robot";
+const LOGIN_PASS = "1535";
 
 const translations = {
   en: {
