@@ -377,7 +377,7 @@ function renderAssistant() {
     </div>`;
 }
 
-async function sendChat() {
+async function sendChat() {async function sendChat() {
   const input = document.getElementById("chatInput");
   const box = document.getElementById("chatBox");
   if (!input || !box) return;
@@ -403,12 +403,21 @@ async function sendChat() {
   box.scrollTop = box.scrollHeight;
 
   try {
+    const user = window.suraHashAuth?.currentUser;
+
+    if (!user) {
+      throw new Error("Please sign in with Google to use AI chat.");
+    }
+
+    const token = await user.getIdToken();
+
     const response = await fetch(
       "https://sura-hash-ai.onrender.com/chat",
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({ message })
       }
@@ -418,6 +427,21 @@ async function sendChat() {
 
     if (!response.ok) {
       throw new Error(data.detail || "AI service error");
+    }
+
+    replyElement.textContent =
+      data.reply || "I received an empty response.";
+
+  } catch (error) {
+    replyElement.textContent =
+      "Connection error: " + error.message;
+  } finally {
+    input.disabled = false;
+    if (button) button.disabled = false;
+    input.focus();
+    box.scrollTop = box.scrollHeight;
+  }
+}
     }
 
     replyElement.textContent =
