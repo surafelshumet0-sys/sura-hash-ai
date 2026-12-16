@@ -1,7 +1,7 @@
 /* SURA HASH AI — JavaScript */
 
-const LOGIN_USER = "hash robot";
-const LOGIN_PASS = "1535";
+const LOGIN_USER = "YOUR_USERNAME";
+const LOGIN_PASS = "YOUR_PASSWORD";
 
 const translations = {
   en: {
@@ -148,6 +148,70 @@ let profilePhoto = localStorage.getItem("nxPhoto") || "";
 let page = "dashboard";
 
 const loginForm = document.getElementById("loginForm");
+
+if (loginForm) {
+  translateUI();
+
+  loginForm.addEventListener("submit", e => {
+    e.preventDefault();
+
+    if (
+      document.getElementById("username").value.trim() === LOGIN_USER &&
+      document.getElementById("password").value === LOGIN_PASS
+    ) {
+      sessionStorage.setItem("nxLogged", "1");
+      sessionStorage.setItem("nxLoginMethod", "legacy");
+      location.href = "dashboard.html";
+    } else {
+      document.getElementById("loginError").textContent =
+        "Username or password is incorrect.";
+    }
+  });
+}
+
+function initializeDashboard() {
+  translateUI();
+  updateClock();
+  setInterval(updateClock, 1000);
+  updateProfileChip();
+  navigate("dashboard");
+}
+
+if (document.getElementById("content")) {
+  if (
+    sessionStorage.getItem("nxLoginMethod") === "legacy" &&
+    sessionStorage.getItem("nxLogged") === "1"
+  ) {
+    initializeDashboard();
+  } else {
+    window.firebaseAuthReady
+      .then(({ user }) => {
+        if (user) {
+          initializeDashboard();
+        } else {
+          location.href = "index.html";
+        }
+      })
+      .catch(() => {
+        location.href = "index.html";
+      });
+  }
+}
+
+async function logout() {
+  if (!confirm(T("logoutConfirm"))) return;
+
+  const method = sessionStorage.getItem("nxLoginMethod");
+
+  sessionStorage.removeItem("nxLogged");
+  sessionStorage.removeItem("nxLoginMethod");
+
+  if (method === "google" && window.suraHashLogout) {
+    await window.suraHashLogout();
+  } else {
+    location.href = "index.html";
+  }
+}
 
 if (loginForm) {
   translateUI();
