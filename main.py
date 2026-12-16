@@ -1,26 +1,18 @@
 import os
 import json
 import requests
-
 import firebase_admin
-from firebase_admin import credentials, auth
 
+from firebase_admin import credentials, auth
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 
-# ==========================================
-# SURA HASH AI — BACKEND
-# ==========================================
-
 app = FastAPI(title="SURA HASH AI")
 
 
-# ==========================================
-# CORS CONFIGURATION
-# ==========================================
-
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -34,20 +26,14 @@ app.add_middleware(
 )
 
 
-# ==========================================
-# FIREBASE ADMIN INITIALIZATION
-# ==========================================
+# FIREBASE ADMIN
+service_account_json = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON")
+
+if not service_account_json:
+    raise RuntimeError("FIREBASE_SERVICE_ACCOUNT_JSON is missing.")
 
 try:
-    service_account_json = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON")
-
-    if not service_account_json:
-        raise RuntimeError(
-            "FIREBASE_SERVICE_ACCOUNT_JSON is missing."
-        )
-
     service_account_info = json.loads(service_account_json)
-
     credential = credentials.Certificate(service_account_info)
 
     if not firebase_admin._apps:
@@ -60,37 +46,23 @@ except Exception as error:
     raise
 
 
-# ==========================================
 # REQUEST MODEL
-# ==========================================
-
 class ChatRequest(BaseModel):
     message: str
 
 
-# ==========================================
-# VERIFY FIREBASE USER
-# ==========================================
-
+# AUTHENTICATION
 def verify_user(authorization: str | None):
-
-    if not authorization:
+    if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(
             status_code=401,
-            detail="Authentication required. Please sign in."
+            detail="Please sign in with Google."
         )
 
-    if not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid authorization format."
-        )
-
-    token = authorization.replace("Bearer ", "", 1)
+    token = authorization.split(" ", 1)[1]
 
     try:
-        decoded_token = auth.verify_id_token(token)
-        return decoded_token
+        return auth.verify_id_token(token)
 
     except Exception:
         raise HTTPException(
@@ -99,10 +71,7 @@ def verify_user(authorization: str | None):
         )
 
 
-# ==========================================
-# HOME ROUTE
-# ==========================================
-
+# HOME
 @app.get("/")
 def home():
     return {
@@ -111,49 +80,35 @@ def home():
     }
 
 
-# ==========================================
-# AI CHAT ROUTE
-# ==========================================
-
+# AI CHAT
 @app.post("/chat")
 def chat(
     data: ChatRequest,
     authorization: str | None = Header(default=None)
 ):
-
-    # Verify Firebase login
     user = verify_user(authorization)
 
-    # Check message
     message = data.message.strip()
 
     if not message:
-        raise HTTPException(
-            status_code=400,
-            detail="Message cannot be empty."
-        )
+        raise HTTPException(status_code=400, detail="Message cannot be empty.")
 
     if len(message) > 4000:
-        raise HTTPException(
-            status_code=400,
-            detail="Message is too long."
-        )
+        raise HTTPException(status_code=400, detail="Message is too long.")
 
-    # Get Groq API key
     api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key:
         raise HTTPException(
             status_code=500,
-            detail="AI service configuration is missing."
+            detail="GROQ_API_KEY is missing."
         )
 
-    # Groq API request
     url = "https://api.groq.com/openai/v1/chat/completions"
 
     headers = {
         "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
+        "Content-Type": "application/json"
     }
 
     payload = {
@@ -163,7 +118,7 @@ def chat(
                 "role": "system",
                 "content": (
                     "You are SURA HASH AI, a helpful, intelligent, "
-                    "friendly, professional AI assistant. "
+                    "friendly and professional AI assistant. "
                     "Give clear and useful answers."
                 )
             },
@@ -173,7 +128,7 @@ def chat(
             }
         ],
         "temperature": 0.7,
-        "max_completion_tokens": 1024,
+        "max_completion_tokens": 1024
     }
 
     try:
@@ -185,15 +140,13 @@ def chat(
         )
 
         if response.status_code != 200:
-            print("Groq API error:", response.text)
-
+            print("Groq error:", response.status_code, response.text)
             raise HTTPException(
                 status_code=502,
                 detail="The AI service could not process your request."
             )
 
         result = response.json()
-
         reply = result["choices"][0]["message"]["content"]
 
         return {
@@ -209,7 +162,6 @@ def chat(
 
     except requests.exceptions.RequestException as error:
         print("Connection error:", error)
-
         raise HTTPException(
             status_code=502,
             detail="Could not connect to the AI service."
@@ -217,17 +169,13 @@ def chat(
 
     except (KeyError, IndexError, ValueError) as error:
         print("Invalid AI response:", error)
-
         raise HTTPException(
             status_code=502,
             detail="The AI service returned an invalid response."
         )
 
 
-# ==========================================
 # HEALTH CHECK
-# ==========================================
-
 @app.get("/health")
 def health():
     return {
