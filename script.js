@@ -377,7 +377,7 @@ function renderAssistant() {
     </div>`;
 }
 
-async function sendChat() {async function sendChat() {
+ {async function sendChat() {
   const input = document.getElementById("chatInput");
   const box = document.getElementById("chatBox");
   if (!input || !box) return;
