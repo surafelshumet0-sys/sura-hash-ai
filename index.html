@@ -108,11 +108,10 @@
     googleError.textContent = "";
 
     try {
-      await signInWithPopup(auth, provider);
+    await signInWithPopup(auth, provider);
 
-      sessionStorage.setItem("nxLogged", "1");
-      window.location.href = "dashboard.html";
-
+sessionStorage.setItem("nxLoginMethod", "google");
+window.location.href = "dashboard.html";
     } catch (error) {
       googleError.textContent =
         error.message || "Google sign-in failed.";
