@@ -6,10 +6,12 @@
 <title>SURA HASH AI — Login</title>
 <link rel="stylesheet" href="style.css">
 </head>
+
 <body class="login-body">
 <div class="ambient"></div>
 
 <div class="login-card glass">
+
   <div class="login-language">
     <label for="langSelect">Language / ቋንቋ</label>
     <select id="langSelect" onchange="changeLanguage(this.value)">
@@ -31,6 +33,7 @@
     Welcome to your workspace
   </p>
 
+  <!-- Existing username and password login -->
   <form id="loginForm">
     <label data-i18n="username">Username</label>
     <input id="username" autocomplete="username"
@@ -48,11 +51,78 @@
 
   <p id="loginError" class="error"></p>
 
+  <div style="display:flex;align-items:center;gap:12px;margin:20px 0;">
+    <span style="flex:1;height:1px;background:rgba(255,255,255,.2)"></span>
+    <span class="muted">OR</span>
+    <span style="flex:1;height:1px;background:rgba(255,255,255,.2)"></span>
+  </div>
+
+  <!-- Google login -->
+  <button id="googleLoginBtn" class="btn full" type="button"
+    style="background:white;color:#222;border:1px solid #ddd;">
+    <strong>G</strong>&nbsp; Continue with Google
+  </button>
+
+  <p id="googleError" class="error"></p>
+
   <div class="login-foot">
     SURA HASH AI <span>•</span> Created by Surafel
   </div>
+
 </div>
 
 <script src="script.js"></script>
+
+<!-- Firebase Google Authentication -->
+<script type="module">
+  import { initializeApp } from
+    "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup
+  } from
+    "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDn9w3q7Y3_zOULfjcHtN3E711zkw4JJ2",
+    authDomain: "sura-hash-ai.firebaseapp.com",
+    projectId: "sura-hash-ai",
+    storageBucket: "sura-hash-ai.firebasestorage.app",
+    messagingSenderId: "913479563841",
+    appId: "1:913479563841:web:c093bfe3abaa98769f24c0",
+    measurementId: "G-E5JSXYNYE2"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  const googleButton = document.getElementById("googleLoginBtn");
+  const googleError = document.getElementById("googleError");
+
+  googleButton.addEventListener("click", async () => {
+    googleButton.disabled = true;
+    googleButton.textContent = "Connecting to Google...";
+    googleError.textContent = "";
+
+    try {
+      await signInWithPopup(auth, provider);
+
+      sessionStorage.setItem("nxLogged", "1");
+      window.location.href = "dashboard.html";
+
+    } catch (error) {
+      googleError.textContent =
+        error.message || "Google sign-in failed.";
+
+      googleButton.disabled = false;
+      googleButton.innerHTML =
+        "<strong>G</strong>&nbsp; Continue with Google";
+    }
+  });
+</script>
+
 </body>
 </html>
