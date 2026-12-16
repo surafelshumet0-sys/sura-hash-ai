@@ -187,6 +187,15 @@
 
 </div>
 
+<script>
+  window.firebaseAuthReady = new Promise(resolve => {
+    window.addEventListener("firebase-auth-ready", event => {
+      resolve(event.detail);
+    }, { once: true });
+  });
+</script>
+
+<script type="module" src="auth.js"></script>
 <script src="script.js"></script>
 
 </body>
