@@ -233,14 +233,31 @@ if (loginForm) {
 }
 
 if (document.getElementById("content")) {
-  if (sessionStorage.getItem("nxLogged") !== "1") {
-    location.href = "index.html";
-  } else {
+  if (
+    sessionStorage.getItem("nxLoginMethod") === "legacy" &&
+    sessionStorage.getItem("nxLogged") === "1"
+  ) {
     translateUI();
     updateClock();
     setInterval(updateClock, 1000);
     updateProfileChip();
     navigate("dashboard");
+  } else {
+    window.firebaseAuthReady
+      .then(({ user }) => {
+        if (user) {
+          translateUI();
+          updateClock();
+          setInterval(updateClock, 1000);
+          updateProfileChip();
+          navigate("dashboard");
+        } else {
+          location.href = "index.html";
+        }
+      })
+      .catch(() => {
+        location.href = "index.html";
+      });
   }
 }
 
