@@ -1,3 +1,4 @@
+
 /* SURA HASH AI — JavaScript */
 
 const LOGIN_USER = "hash robot";
@@ -111,6 +112,7 @@ const translations = {
 };
 
 let lang = localStorage.getItem("nxLang") || "en";
+let page = "dashboard";
 
 function T(key) {
   return translations[lang]?.[key] || translations.en[key] || key;
@@ -120,14 +122,19 @@ function translateUI() {
   document.querySelectorAll("[data-i18n]").forEach(el => {
     el.textContent = T(el.dataset.i18n);
   });
+
   document.documentElement.lang = lang;
   document.body.classList.toggle("rtl", lang === "ar");
-  document.querySelectorAll("#langSelect").forEach(el => el.value = lang);
+
+  document.querySelectorAll("#langSelect").forEach(el => {
+    el.value = lang;
+  });
 }
 
 function load(key, fallback = []) {
   try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
   } catch {
     return fallback;
   }
@@ -145,58 +152,74 @@ let rooms = load("nxRooms");
 
 let profileName = localStorage.getItem("nxName") || "Surafel";
 let profilePhoto = localStorage.getItem("nxPhoto") || "";
-let page = "dashboard";
+
+/* LOGIN */
 
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
   translateUI();
 
-  loginForm.addEventListener("submit", e => {
-    e.preventDefault();
+  loginForm.addEventListener("submit", event => {
+    event.preventDefault();
 
-    if (
-      document.getElementById("username").value.trim() === LOGIN_USER &&
-      document.getElementById("password").value === LOGIN_PASS
-    ) {
+    const username = document.getElementById("username")?.value.trim();
+    const password = document.getElementById("password")?.value;
+    const error = document.getElementById("loginError");
+
+    if (username === LOGIN_USER && password === LOGIN_PASS) {
       sessionStorage.setItem("nxLogged", "1");
       sessionStorage.setItem("nxLoginMethod", "legacy");
       location.href = "dashboard.html";
-    } else {
-      document.getElementById("loginError").textContent =
-        "Username or password is incorrect.";
+    } else if (error) {
+      error.textContent = "Username or password is incorrect.";
     }
   });
 }
 
+/* DASHBOARD INITIALIZATION */
+
+let clockInterval = null;
+
 function initializeDashboard() {
   translateUI();
   updateClock();
-  setInterval(updateClock, 1000);
   updateProfileChip();
   navigate("dashboard");
+
+  if (!clockInterval) {
+    clockInterval = setInterval(updateClock, 1000);
+  }
 }
 
 if (document.getElementById("content")) {
-  if (
+  const isLegacyLogin =
     sessionStorage.getItem("nxLoginMethod") === "legacy" &&
-    sessionStorage.getItem("nxLogged") === "1"
-  ) {
+    sessionStorage.getItem("nxLogged") === "1";
+
+  if (isLegacyLogin) {
     initializeDashboard();
-  } else {
+  } else if (window.firebaseAuthReady) {
     window.firebaseAuthReady
       .then(({ user }) => {
         if (user) {
+          sessionStorage.setItem("nxLoginMethod", "google");
           initializeDashboard();
         } else {
           location.href = "index.html";
         }
       })
-      .catch(() => {
+      .catch(error => {
+        console.error("Firebase authentication error:", error);
         location.href = "index.html";
       });
+  } else {
+    console.error("Firebase authentication is not ready.");
+    location.href = "index.html";
   }
 }
+
+/* LOGOUT */
 
 async function logout() {
   if (!confirm(T("logoutConfirm"))) return;
@@ -207,75 +230,36 @@ async function logout() {
   sessionStorage.removeItem("nxLoginMethod");
 
   if (method === "google" && window.suraHashLogout) {
-    await window.suraHashLogout();
-  } else {
-    location.href = "index.html";
-  }
-}
-
-if (loginForm) {
-  translateUI();
-
-  loginForm.addEventListener("submit", e => {
-    e.preventDefault();
-
-    if (
-      document.getElementById("username").value.trim() === LOGIN_USER &&
-      document.getElementById("password").value === LOGIN_PASS
-    ) {
-      sessionStorage.setItem("nxLogged", "1");
-      location.href = "dashboard.html";
-    } else {
-      document.getElementById("loginError").textContent =
-        "Username or password is incorrect.";
+    try {
+      await window.suraHashLogout();
+    } catch (error) {
+      console.error("Logout error:", error);
     }
-  });
+  }
+
+  location.href = "index.html";
 }
 
-if (document.getElementById("content")) {
-  if (
-    sessionStorage.getItem("nxLoginMethod") === "legacy" &&
-    sessionStorage.getItem("nxLogged") === "1"
-  ) {
-    translateUI();
-    updateClock();
-    setInterval(updateClock, 1000);
-    updateProfileChip();
-    navigate("dashboard");
-  } else {
-    window.firebaseAuthReady
-      .then(({ user }) => {
-        if (user) {
-          translateUI();
-          updateClock();
-          setInterval(updateClock, 1000);
-          updateProfileChip();
-          navigate("dashboard");
-        } else {
-          location.href = "index.html";
-        }
-      })
-      .catch(() => {
-        location.href = "index.html";
-      });
-  }
-}
-
-function logout() {
-  if (confirm(T("logoutConfirm"))) {
-    sessionStorage.removeItem("nxLogged");
-    location.href = "index.html";
-  }
-}
+/* HTML ESCAPING */
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[char]);
 }
 
+/* NAVIGATION */
+
 function navigate(p) {
+  const content = document.getElementById("content");
+  const pageTitle = document.getElementById("pageTitle");
+
+  if (!content || !pageTitle) return;
+
   page = p;
 
   document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
@@ -283,13 +267,16 @@ function navigate(p) {
   });
 
   const titles = {
-    dashboard:"dashboard", assistant:"assistant",
-    study:"study", projects:"projects",
-    notes:"notes", profile:"profile", settings:"settings"
+    dashboard:"dashboard",
+    assistant:"assistant",
+    study:"study",
+    projects:"projects",
+    notes:"notes",
+    profile:"profile",
+    settings:"settings"
   };
 
-  document.getElementById("pageTitle").textContent =
-    T(titles[p] || p);
+  pageTitle.textContent = T(titles[p] || p);
 
   const renderers = {
     dashboard:renderDashboard,
@@ -305,15 +292,17 @@ function navigate(p) {
   translateUI();
 }
 
+/* UTILITIES DRAWER */
+
 function toggleUtilities() {
-  document.getElementById("utilityDrawer").classList.toggle("show");
-  document.getElementById("drawerBackdrop").classList.toggle("show");
+  document.getElementById("utilityDrawer")?.classList.toggle("show");
+  document.getElementById("drawerBackdrop")?.classList.toggle("show");
   utilityTab("calculator");
 }
 
 function closeUtilities() {
-  document.getElementById("utilityDrawer").classList.remove("show");
-  document.getElementById("drawerBackdrop").classList.remove("show");
+  document.getElementById("utilityDrawer")?.classList.remove("show");
+  document.getElementById("drawerBackdrop")?.classList.remove("show");
 }
 
 function utilityTab(tab) {
@@ -329,34 +318,53 @@ function utilityTab(tab) {
   if (tab === "timer") renderTimer();
 }
 
+/* DASHBOARD PAGE */
+
 function renderDashboard() {
   document.getElementById("content").innerHTML = `
     <h3 class="section-title">${T("overview")}</h3>
     <div class="grid">
-      <div class="card"><h3>🚀 ${T("totalProjects")}</h3>
-        <div class="stat">${projects.length}</div></div>
-      <div class="card"><h3>✎ ${T("totalNotes")}</h3>
-        <div class="stat">${notes.length}</div></div>
-      <div class="card"><h3>▣ ${T("subjects")}</h3>
-        <div class="stat">${subjects.length}</div></div>
+      <div class="card">
+        <h3>🚀 ${T("totalProjects")}</h3>
+        <div class="stat">${projects.length}</div>
+      </div>
+      <div class="card">
+        <h3>✎ ${T("totalNotes")}</h3>
+        <div class="stat">${notes.length}</div>
+      </div>
+      <div class="card">
+        <h3>▣ ${T("subjects")}</h3>
+        <div class="stat">${subjects.length}</div>
+      </div>
     </div>
 
     <h3 class="section-title">${T("quick")}</h3>
     <div class="grid">
-      <div class="card"><h3>🚀 ${T("projects")}</h3>
+      <div class="card">
+        <h3>🚀 ${T("projects")}</h3>
         <p>${T("tagline")}</p>
-        <button class="action" onclick="navigate('projects')">${T("createProject")}</button>
+        <button class="action" onclick="navigate('projects')">
+          ${T("createProject")}
+        </button>
       </div>
-      <div class="card"><h3>✎ ${T("notes")}</h3>
+      <div class="card">
+        <h3>✎ ${T("notes")}</h3>
         <p>${T("tagline")}</p>
-        <button class="action" onclick="navigate('notes')">${T("createNote")}</button>
+        <button class="action" onclick="navigate('notes')">
+          ${T("createNote")}
+        </button>
       </div>
-      <div class="card"><h3>▣ ${T("study")}</h3>
+      <div class="card">
+        <h3>▣ ${T("study")}</h3>
         <p>${T("tagline")}</p>
-        <button class="action" onclick="navigate('study')">${T("openStudy")}</button>
+        <button class="action" onclick="navigate('study')">
+          ${T("openStudy")}
+        </button>
       </div>
     </div>`;
 }
+
+/* AI ASSISTANT */
 
 function renderAssistant() {
   document.getElementById("content").innerHTML = `
@@ -368,7 +376,8 @@ function renderAssistant() {
         </div>
       </div>
       <div class="chat-row">
-        <input id="chatInput" placeholder="${T("message")}"
+        <input id="chatInput"
+          placeholder="${T("message")}"
           onkeydown="if(event.key==='Enter')sendChat()">
         <button class="btn primary" onclick="sendChat()">
           ${T("send")}
@@ -377,15 +386,17 @@ function renderAssistant() {
     </div>`;
 }
 
- {async function sendChat() {
+async function sendChat() {
   const input = document.getElementById("chatInput");
   const box = document.getElementById("chatBox");
+
   if (!input || !box) return;
 
   const message = input.value.trim();
   if (!message) return;
 
   const button = document.querySelector(".chat-row button");
+
   input.disabled = true;
   if (button) button.disabled = true;
 
@@ -433,6 +444,7 @@ function renderAssistant() {
       data.reply || "I received an empty response.";
 
   } catch (error) {
+    console.error("Chat error:", error);
     replyElement.textContent =
       "Connection error: " + error.message;
   } finally {
@@ -442,21 +454,9 @@ function renderAssistant() {
     box.scrollTop = box.scrollHeight;
   }
 }
-    }
 
-    replyElement.textContent =
-      data.reply || "I received an empty response.";
+/* PROJECTS */
 
-  } catch (error) {
-    replyElement.textContent =
-      "Connection error: " + error.message;
-  } finally {
-    input.disabled = false;
-    if (button) button.disabled = false;
-    input.focus();
-    box.scrollTop = box.scrollHeight;
-  }
-}
 function renderProjects() {
   document.getElementById("content").innerHTML = `
     <div class="card">
@@ -521,6 +521,8 @@ function removeProject(index) {
   renderProjectList();
 }
 
+/* NOTES */
+
 function renderNotes() {
   document.getElementById("content").innerHTML = `
     <div class="card">
@@ -584,6 +586,8 @@ function removeNote(index) {
   store("nxNotes", notes);
   renderNoteList();
 }
+
+/* STUDY CENTER */
 
 function renderStudy() {
   document.getElementById("content").innerHTML = `
@@ -731,6 +735,8 @@ function removeRoom(index) {
   renderRoomList();
 }
 
+/* PROFILE */
+
 function renderProfile() {
   document.getElementById("content").innerHTML = `
     <div class="card">
@@ -759,6 +765,11 @@ function saveProfile() {
   const file = document.getElementById("photoInput").files[0];
 
   if (file) {
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image.");
+      return;
+    }
+
     const reader = new FileReader();
 
     reader.onload = () => {
@@ -782,6 +793,8 @@ function updateProfileChip() {
   if (name) name.textContent = profileName;
   if (photo && profilePhoto) photo.src = profilePhoto;
 }
+
+/* SETTINGS */
 
 function renderSettings() {
   document.getElementById("content").innerHTML = `
@@ -847,6 +860,8 @@ function clearData() {
   navigate("dashboard");
 }
 
+/* CLOCK */
+
 function updateClock() {
   const now = new Date();
   const clock = document.getElementById("clock");
@@ -855,6 +870,7 @@ function updateClock() {
   if (clock) clock.textContent = now.toLocaleTimeString();
   if (date) date.textContent = now.toLocaleDateString();
 }
+
 /* CALCULATOR */
 
 function renderCalculator() {
@@ -877,7 +893,8 @@ function calcKey(key) {
     display.value = "0";
   } else if (key === "⌫") {
     display.value = display.value.length > 1
-      ? display.value.slice(0, -1) : "0";
+      ? display.value.slice(0, -1)
+      : "0";
   } else if (key === "=") {
     try {
       const expression = display.value
@@ -900,7 +917,9 @@ function calcKey(key) {
       display.value = "Error";
     }
   } else {
-    display.value = display.value === "0" ? key : display.value + key;
+    display.value = display.value === "0"
+      ? key
+      : display.value + key;
   }
 }
 
@@ -942,8 +961,12 @@ const phraseDict = {
 
 function renderTranslator() {
   const languages = {
-    en:"English", am:"Amharic", om:"Oromo",
-    so:"Somali", ti:"Tigrinya", ar:"Arabic"
+    en:"English",
+    am:"Amharic",
+    om:"Oromo",
+    so:"Somali",
+    ti:"Tigrinya",
+    ar:"Arabic"
   };
 
   document.getElementById("utilityContent").innerHTML = `
